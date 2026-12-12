@@ -94,7 +94,7 @@ h1{font-size:20px;color:var(--g-dark);margin:6px 0 2px}
       <button class="chip" data-v="wrong">错题重刷</button>
       <button class="chip" data-v="undone">只刷没做过的</button>
     </div>
-    <div class="note">顺序/随机模式中已答对的题会自动跳过（可在下方开关）</div>
+    <div class="note">顺序/随机模式中已答对的题会自动跳过（可在下方开关）· 答错的题自动 ⭐ 收藏</div>
     <div class="row">
       <button class="chip on" id="skipDone">跳过已答对</button>
     </div>
@@ -275,9 +275,12 @@ function judge(q, given){
 }
 function mark(q, ok, given){
   const prev = S.done[q.id];
-  S.done[q.id] = {ok: prev && prev.ok ? 1 : (ok?1:0), star: prev && prev.star || 0, t: prev && prev.t || 0, last: ok?1:0};
+  // 答错自动收藏；答对不取消已有收藏（手动收藏的题不会被误清掉）
+  const star = (prev && prev.star) ? 1 : (ok ? 0 : 1);
+  S.done[q.id] = {ok: prev && prev.ok ? 1 : (ok?1:0), star: star, t: prev && prev.t || 0, last: ok?1:0};
   if(ok){ delete S.wrong[q.id]; } else { S.wrong[q.id] = 1; }
   save();
+  document.getElementById('qStar').textContent = star ? '★ 已收藏' : '☆ 收藏';
 }
 function paint(q, given){
   judged = true;
@@ -294,7 +297,7 @@ function paint(q, given){
   const fb = document.getElementById('qFb');
   fb.className = 'feedback '+(ok?'ok':'bad'); fb.style.display='block';
   const name = (q.type==='判断') ? q.answer : q.answer;
-  fb.innerHTML = ok ? `✅ 答对了！正确答案：${esc(name)}` : `❌ 答错了。正确答案：<b>${esc(name)}</b>`;
+  fb.innerHTML = ok ? `✅ 答对了！正确答案：${esc(name)}` : `❌ 答错了。正确答案：<b>${esc(name)}</b> <span style="color:#b8860b">⭐ 已自动收藏</span>`;
   showExpl(q, given, ok);
 }
 function showExpl(q, given, ok){
