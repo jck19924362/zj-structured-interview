@@ -94,7 +94,7 @@ h1{font-size:20px;color:var(--g-dark);margin:6px 0 2px}
       <button class="chip" data-v="wrong">错题重刷</button>
       <button class="chip" data-v="undone">只刷没做过的</button>
     </div>
-    <div class="note">顺序/随机模式中已答对的题会自动跳过（可在下方开关）· 答错的题自动 ⭐ 收藏</div>
+    <div class="note">顺序/随机模式中已答对的题会自动跳过（可在下方开关）· 答对自动进入下一题 · 答错的题自动 ⭐ 收藏</div>
     <div class="row">
       <button class="chip on" id="skipDone">跳过已答对</button>
     </div>
@@ -147,7 +147,7 @@ const LS_KEY = 'nutri_quiz_v1';
 const optsText = q => { const m={}; (q.options||[]).forEach((o,i)=>m[String.fromCharCode(65+i)]=o); return m; };
 let S = load();          // {done:{id:{ok,star}}, wrong:{id:1}}
 let cfg = {types:new Set(['单选','多选','判断']), mods:new Set(), mode:'order', skipDone:true};
-let pool = [], cur = -1, picked = new Set(), judged = false;
+let pool = [], cur = -1, picked = new Set(), judged = false, autoTimer = null;
 
 function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {done:{},wrong:{}} }catch(e){ return {done:{},wrong:{}} } }
 function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); refreshHomeStats(); }
@@ -212,10 +212,11 @@ function start(){
   next();
 }
 function next(){ show(cur+1); }
-function quit(){ document.getElementById('quiz').style.display='none'; document.getElementById('home').style.display='block'; document.getElementById('submitBar').style.display='none'; refreshHomeStats(); }
+function quit(){ clearTimeout(autoTimer); document.getElementById('quiz').style.display='none'; document.getElementById('home').style.display='block'; document.getElementById('submitBar').style.display='none'; refreshHomeStats(); }
 
 // ---------- 刷题 ----------
 function show(i){
+  clearTimeout(autoTimer);
   cur = i; picked = new Set(); judged = false;
   const q = pool[i];
   document.getElementById('qPos').textContent = `第 ${i+1} / ${pool.length} 题`;
@@ -272,6 +273,14 @@ function judge(q, given){
   const correct = (q.type==='判断') ? (given===q.answer) : (given===q.answer || (q.type==='多选' && [...given].sort().join('')===q.answer));
   mark(q, correct, given);
   paint(q, given);
+  if(correct) scheduleAutoNext();
+}
+// 答对后稍等一下再自动跳，留时间看到「答对了」的反馈；答错不跳，留在原地看解析
+function scheduleAutoNext(){
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(()=>{
+    if(document.getElementById('quiz').style.display!=='none') goNext();
+  }, 700);
 }
 function mark(q, ok, given){
   const prev = S.done[q.id];
@@ -377,6 +386,7 @@ document.getElementById('submitBtn').onclick = ()=>{
   judge(q, [...picked].sort().join(''));
 };
 function goNext(){
+  clearTimeout(autoTimer);
   const q = pool[cur];
   if(q.type==='多选' && !judged && picked.size){ judge(q, [...picked].sort().join('')); }
   if(cur < pool.length-1) show(cur+1);
