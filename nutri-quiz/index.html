@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>公共营养师刷题</title>
 <style>
 :root{
@@ -306,7 +309,7 @@ function paint(q, given){
   const fb = document.getElementById('qFb');
   fb.className = 'feedback '+(ok?'ok':'bad'); fb.style.display='block';
   const name = (q.type==='判断') ? q.answer : q.answer;
-  fb.innerHTML = ok ? `✅ 答对了！正确答案：${esc(name)}` : `❌ 答错了。正确答案：<b>${esc(name)}</b> <span style="color:#b8860b">⭐ 已自动收藏</span>`;
+  fb.innerHTML = ok ? `✅ 答对了！正确答案：${esc(name)} <span style="color:var(--muted);font-size:12px">· 即将自动进入下一题…</span>` : `❌ 答错了。正确答案：<b>${esc(name)}</b> <span style="color:#b8860b">⭐ 已自动收藏</span>`;
   showExpl(q, given, ok);
 }
 function showExpl(q, given, ok){
